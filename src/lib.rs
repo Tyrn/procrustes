@@ -995,7 +995,7 @@ fn album_copy(now: &Instant, src: &Path, log: &mut Vec<String>) {
 
     if ctx().tracks < 1 {
         println!(
-            " {} No audio files found at \"{}\"",
+            " {} No supported audio files here: \"{}\".",
             WARNING_ICON,
             src.display()
         );
