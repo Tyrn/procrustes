@@ -51,7 +51,7 @@ const APP_DESCRIPTION: &str = concatcp!(
     \n\nrobinson-crusoe $ procrustes -va 'Daniel \"Goldeneye\" Defoe' -m 'Robinson Crusoe' . \
     /run/media/player \
     \n\n<src> as a single file: \
-    \n\nlibrary $ procrustes -va 'Vladimir Nabokov' -u 'Ada' ada.ogg ."
+    \n\nlibrary $ procrustes -vspa 'Vladimir Nabokov' -u Ada ada.ogg ."
 );
 
 #[derive(Debug)]
@@ -616,6 +616,14 @@ fn track_decorate(ii: u64, src: &Path, step: &[PathBuf]) -> PathBuf {
             src.extension().unwrap().to_str().unwrap()
         ))
     }
+    fn decorate_unified_single(_ii: u64, src: &Path, _step: &[PathBuf]) -> PathBuf {
+        PathBuf::from(format!(
+            "{}{}.{}",
+            *UNIFIED,
+            artist_part(true),
+            src.extension().unwrap().to_str().unwrap()
+        ))
+    }
     fn decorate(ii: u64, src: &Path, step: &[PathBuf]) -> PathBuf {
         PathBuf::from(format!(
             "{}-{}",
@@ -640,8 +648,12 @@ fn track_decorate(ii: u64, src: &Path, step: &[PathBuf]) -> PathBuf {
     static DECORATE: LazyLock<Decorate> = LazyLock::new(|| {
         if flag("s") && flag("t") {
             decorate_nop
+        } else if *IS_UNIFIED && ctx().tracks == 1 {
+            decorate_unified_single
         } else if *IS_UNIFIED {
             decorate_unified
+        } else if ctx().tracks == 1 {
+            decorate_nop
         } else {
             decorate
         }
