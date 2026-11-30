@@ -124,7 +124,8 @@ fn test_has_ext_of() {
 
 #[test]
 fn test_str_strip_numbers() {
-    assert_eq!(str_strip_numbers("ab11cdd2k.144"), vec![11, 2, 144]);
+    assert_eq!(str_strip_numbers("ab11cdd02k.144"), vec![11, 2, 144]);
+    assert_eq!(str_strip_numbers("_007:40_"), vec![7, 40]);
     assert!(str_strip_numbers("Ignacio Vazquez-Abrams").is_empty());
 }
 
@@ -174,6 +175,10 @@ fn test_initials() {
     assert_eq!(
         initials("mario Del monaco, Hutchinson of London"),
         "M.D.M.,H.o.L."
+    );
+    assert_eq!(
+        initials("Hans-Adam von und zu Liechtenstein"),
+        "H-A.v.u.z.L."
     );
     assert_eq!(initials("Bartolomé de las casas"), "B.d.l.C.");
     assert_eq!(initials("melroy van den berg"), "M.v.d.B.");

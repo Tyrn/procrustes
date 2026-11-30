@@ -1040,6 +1040,7 @@ fn album_copy(now: &Instant, src: &Path, log: &mut Vec<String>) {
 
     OUT_START();
 
+    // The machine gun
     for (i, (src, step)) in zip_eq(RANGE(ctx().tracks), dir_walk(src, [].to_vec())) {
         track_copy(i, &src, &step, log);
     }

@@ -19,11 +19,11 @@ pub fn initials(authors: &str) -> String {
     static SPACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\s.]+").unwrap());
     static NICKNAME: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r#""(?:\\.|[^"\\])*""#).unwrap());
-    static NOBILIARY_PARTICLES: [&str; 47] = [
+    static NOBILIARY_PARTICLES: [&str; 48] = [
         "von", "фон", "van", "ван", "der", "дер", "til", "тиль", "zu", "цу", "zum", "цум", "zur",
         "цур", "af", "аф", "of", "из", "da", "да", "de", "де", "des", "дез", "del", "дель", "den",
         "ден", "di", "ди", "dos", "душ", "дос", "du", "дю", "la", "ла", "ля", "le", "ле", "las",
-        "лас", "los", "лос", "haut", "от", "the",
+        "лас", "los", "лос", "haut", "от", "the", "und",
     ];
 
     fn gv(s: &str) -> Vec<&str> {
