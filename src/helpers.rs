@@ -36,11 +36,11 @@ fn integer_log_base(b: u128, n: u128) -> u32 {
 /// Returns a human readable string representation of
 /// the unsigned integer `n`, nicely rounded.
 /// ```
-/// use procrustes::helpers::human_fine_full;
+/// use procrustes::helpers::humanly_possible;
 ///
-/// assert_eq!(human_fine_full(1024.0_f64.powi(8) as u128), "1.00YB");
+/// assert_eq!(humanly_possible(1024.0_f64.powi(8) as u128), "1.00YB");
 /// ```
-pub fn human_fine_full(n: u128) -> String {
+pub fn humanly_possible(n: u128) -> String {
     if n > 1 {
         let true_exp = integer_log_base(1024, n);
         let unit_idx = (true_exp as usize).min(UNIT_LIST.len() - 1);
@@ -64,7 +64,7 @@ pub fn human_fine_full(n: u128) -> String {
 /// assert_eq!(human_fine(1024.0_f64.powi(6) as u64), "1.00EB");
 /// ```
 pub fn human_fine(n: u64) -> String {
-    return human_fine_full(n as u128);
+    return humanly_possible(n as u128);
 }
 
 /// Shrinks `s` to the `limit`, removing an arbitrary
