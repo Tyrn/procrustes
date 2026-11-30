@@ -1,43 +1,70 @@
-use crate::icons::{BDELIM_ICON, LINK_ICON};
+use crate::icons::LINK_ICON;
 use crate::KNOWN_EXTENSIONS;
 use regex::Regex;
 use std::{cmp, ffi::OsStr, path::Path, sync::LazyLock};
 
-/// Returns a human readable string representation of `bytes`, nicely rounded.
+#[derive(Debug, Clone, Copy)]
+#[allow(dead_code)]
+struct Unit {
+    suffix: &'static str,
+    decimals: usize,
+    expression: &'static str,
+    name: &'static str,
+}
+
+#[rustfmt::skip]
+const UNIT_LIST: &[Unit] = &[
+    Unit { suffix: "",   decimals: 0, expression: "1024^0", name: "Byte"      },
+    Unit { suffix: "kB", decimals: 0, expression: "1024^1", name: "Kilobyte"  },
+    Unit { suffix: "MB", decimals: 1, expression: "1024^2", name: "Megabyte"  },
+    Unit { suffix: "GB", decimals: 2, expression: "1024^3", name: "Gigabyte"  },
+    Unit { suffix: "TB", decimals: 2, expression: "1024^4", name: "Terabyte"  },
+    Unit { suffix: "PB", decimals: 2, expression: "1024^5", name: "Petabyte"  },
+    Unit { suffix: "EB", decimals: 2, expression: "1024^6", name: "Exabyte"   },
+    Unit { suffix: "ZB", decimals: 2, expression: "1024^7", name: "Zettabyte" },
+    Unit { suffix: "YB", decimals: 2, expression: "1024^8", name: "Yottabyte" },
+];
+
+fn integer_log_base(b: u128, n: u128) -> u32 {
+    if n < b {
+        0
+    } else {
+        1 + integer_log_base(b, n / b)
+    }
+}
+
+/// Returns a human readable string representation of
+/// the unsigned integer `n`, nicely rounded.
+/// ```
+/// use procrustes::helpers::human_fine_full;
 ///
-pub fn human_fine(bytes: u64) -> String {
-    static UNIT_LIST: [(&str, i32); 6] = [
-        ("", 0),
-        ("kB", 0),
-        ("MB", 1),
-        ("GB", 2),
-        ("TB", 2),
-        ("PB", 2),
-    ];
-    let fb = bytes as f64;
-    if bytes > 1 {
-        let exponent = cmp::min(fb.log(1024.0) as i32, UNIT_LIST.len() as i32 - 1);
-        let quotient = fb / 1024.0_f64.powi(exponent);
-        return match UNIT_LIST[exponent as usize] {
-            (unit, 0) => format!("{:.0}{}", quotient, unit),
-            (unit, 1) => format!("{:.1}{}", quotient, unit),
-            (unit, 2) => format!("{:.2}{}", quotient, unit),
-            _ => panic!(
-                "{}Fatal error: human_fine(): unexpected decimals count.{}",
-                BDELIM_ICON, BDELIM_ICON
-            ),
-        };
+/// assert_eq!(human_fine_full(1024.0_f64.powi(8) as u128), "1.00YB");
+/// ```
+pub fn human_fine_full(n: u128) -> String {
+    if n > 1 {
+        let true_exp = integer_log_base(1024, n);
+        let unit_idx = (true_exp as usize).min(UNIT_LIST.len() - 1);
+        let quotient = n as f64 / 1024f64.powi(unit_idx as i32);
+        let unit = &UNIT_LIST[unit_idx];
+        format!("{:.*}{}", unit.decimals, quotient, unit.suffix)
+    } else if n == 0 {
+        "0".to_string()
+    } else {
+        "1".to_string()
     }
-    if bytes == 0 {
-        return "0".to_string();
-    }
-    if bytes == 1 {
-        return "1".to_string();
-    }
-    panic!(
-        "{}Fatal error: human_fine({}).{}",
-        BDELIM_ICON, bytes, BDELIM_ICON
-    )
+}
+
+/// Returns a human readable string representation of
+/// the unsigned integer `n`, nicely rounded.
+///
+/// NB Stops at exabytes.
+/// ```
+/// use procrustes::helpers::human_fine;
+///
+/// assert_eq!(human_fine(1024.0_f64.powi(6) as u64), "1.00EB");
+/// ```
+pub fn human_fine(n: u64) -> String {
+    return human_fine_full(n as u128);
 }
 
 /// Shrinks `s` to the `limit`, removing an arbitrary
