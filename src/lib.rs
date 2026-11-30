@@ -449,16 +449,19 @@ use std::time::Duration;
 
 /// Copies `src` to `dst`, emitting a delayed "still working" signal that
 /// depends on `verbose`, and panicking on copy failure or size mismatch.
-fn file_copy(src: &Path, dst: &Path, delay: Duration, verbose: bool) {
+fn file_copy(src: &Path, dst: &Path, delay: Duration) {
+    static WAIT: LazyLock<&str> = LazyLock::new(|| {
+        if *VERBOSE_LEVEL > 0 {
+            "Wait...\r"
+        } else {
+            "⏳"
+        }
+    });
     let (tx, rx) = mpsc::channel::<()>();
 
     let timer_handle = thread::spawn(move || {
         if let Err(RecvTimeoutError::Timeout) = rx.recv_timeout(delay) {
-            if verbose {
-                print!("Wait...\r");
-            } else {
-                print!("⏳");
-            }
+            print!("{}", *WAIT);
             let _ = io::stdout().flush();
         }
     });
@@ -496,7 +499,7 @@ fn file_copy_and_set_tags_via_tmp(ii: u64, src: &Path, dst: &Path) {
 
     fcpy(src, &tmp);
     file_set_tags(ii, src, &tmp);
-    file_copy(&tmp, dst, Duration::from_millis(5000), flag("v"));
+    file_copy(&tmp, dst, Duration::from_millis(5000));
 
     fs::remove_file(&tmp).unwrap_or_else(|_| {
         panic!(
