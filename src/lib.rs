@@ -432,12 +432,13 @@ fn dir_walk(dir: &Path, step_down: Vec<PathBuf>) -> WalkIterator {
 /// Copies `src` to `dst`, makes panic sensible.
 ///
 fn fcpy(src: &Path, dst: &Path) {
-    fs::copy(src, dst).unwrap_or_else(|_| {
+    fs::copy(src, dst).unwrap_or_else(|e| {
         panic!(
-            "{}Error while copying \"{}\" to \"{}\".{}",
+            "{}fcpy: error while copying \"{}\" to \"{}\": {}{}",
             BDELIM_ICON,
-            src.to_str().unwrap(),
-            dst.to_str().unwrap(),
+            src.display(),
+            dst.display(),
+            e,
             BDELIM_ICON
         )
     });
@@ -448,7 +449,7 @@ use std::thread;
 use std::time::Duration;
 
 /// Copies `src` to `dst`, emitting a delayed "still working" signal that
-/// depends on `verbose`, and panicking on copy failure or size mismatch.
+/// depends on `-v, --verbose`.
 fn file_copy(src: &Path, dst: &Path, delay: Duration) {
     static WAIT: LazyLock<&str> = LazyLock::new(|| {
         if *VERBOSE_LEVEL > 0 {
@@ -457,6 +458,7 @@ fn file_copy(src: &Path, dst: &Path, delay: Duration) {
             "⏳"
         }
     });
+
     let (tx, rx) = mpsc::channel::<()>();
 
     let timer_handle = thread::spawn(move || {
@@ -466,24 +468,32 @@ fn file_copy(src: &Path, dst: &Path, delay: Duration) {
         }
     });
 
-    fs::copy(src, dst).unwrap_or_else(|_| {
+    fs::copy(src, dst).unwrap_or_else(|e| {
         panic!(
-            "{}Error while copying 🔸\"{}\"🔸 to 🔸\"{}\"🔸.{}",
+            "{}file_copy: error while copying \"{}\" to \"{}\": {}{}",
             BDELIM_ICON,
-            src.to_str().unwrap(),
-            dst.to_str().unwrap(),
+            src.display(),
+            dst.display(),
+            e,
             BDELIM_ICON
         )
     });
 
-    // GVFS-MTP often blocks HERE on stat() while finishing the physical USB transfer
+    // GVFS-MTP often blocks HERE on stat() while finishing the physical USB transfer.
     let src_len = fs::metadata(src).map(|m| m.len()).unwrap_or(0);
     let dst_len = fs::metadata(dst).map(|m| m.len()).unwrap_or(0);
     if src_len != dst_len {
-        panic!("file_copy: corrupt dst 🔸\"{}\"🔸", dst.display());
+        panic!(
+            "{}file_copy: corrupt dst \"{}\" (src {} bytes, dst {} bytes){}",
+            BDELIM_ICON,
+            dst.display(),
+            src_len,
+            dst_len,
+            BDELIM_ICON
+        );
     }
 
-    // Cancel the timer ONLY after copy + metadata flush are both complete
+    // Cancel the timer ONLY after copy + metadata flush are both complete.
     drop(tx);
     let _ = timer_handle.join();
 }
