@@ -429,9 +429,58 @@ fn dir_walk(dir: &Path, step_down: Vec<PathBuf>) -> WalkIterator {
     STREAM_FILES(dirs, files, Box::new(walk), Box::new(item))
 }
 
+use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
+
+/// Copies `src` to `dst`, emitting a delayed "still working" signal that
+/// depends on `verbose`, and panicking on copy failure or size mismatch.
+///
+/// - verbose: prints `Wait...` (transient, `\r`-terminated)
+/// - quiet:   prints `⏳` (appended)
+fn file_copy(src: &Path, dst: &Path, delay: Duration, verbose: bool) {
+    let (tx, rx) = mpsc::channel::<()>();
+    let warn = thread::spawn(move || {
+        if rx.recv_timeout(delay).is_err() {
+            if verbose {
+                print!("Wait...\r");
+            } else {
+                print!("⏳");
+            }
+            io::stdout().flush().ok();
+        }
+    });
+
+    let copied = fs::copy(src, dst).unwrap_or_else(|e| {
+        panic!(
+            "{}Error while copying \"{}\" to \"{}\": {}{}",
+            BDELIM_ICON,
+            src.display(),
+            dst.display(),
+            e,
+            BDELIM_ICON
+        )
+    });
+
+    drop(tx);
+    let _ = warn.join();
+
+    let dst_len = fs::metadata(dst).map(|m| m.len()).unwrap_or(0);
+    if copied != dst_len {
+        panic!(
+            "{}file_copy: corrupt dst \"{}\" (copied {} bytes, dst {} bytes){}",
+            BDELIM_ICON,
+            dst.display(),
+            copied,
+            dst_len,
+            BDELIM_ICON
+        );
+    }
+}
+
 /// Copies `src` to `dst`, makes panic sensible.
 ///
-fn file_copy(src: &Path, dst: &Path) {
+fn fcpy(src: &Path, dst: &Path) {
     fs::copy(src, dst).unwrap_or_else(|_| {
         panic!(
             "{}Error while copying \"{}\" to \"{}\".{}",
@@ -443,15 +492,6 @@ fn file_copy(src: &Path, dst: &Path) {
     });
 }
 
-#[allow(dead_code)]
-/// Copies `src` to `dst`, sets tags to `dst`.
-///
-fn file_copy_and_set_tags(ii: u64, src: &Path, dst: &Path) {
-    file_copy(src, dst);
-    file_set_tags(ii, src, dst);
-}
-
-#[allow(dead_code)]
 /// Copies `src` to `dst`, sets tags to `dst` using a temporary file.
 ///
 fn file_copy_and_set_tags_via_tmp(ii: u64, src: &Path, dst: &Path) {
@@ -461,9 +501,9 @@ fn file_copy_and_set_tags_via_tmp(ii: u64, src: &Path, dst: &Path) {
         src.extension().unwrap().to_str().unwrap()
     ));
 
-    file_copy(src, &tmp);
+    fcpy(src, &tmp);
     file_set_tags(ii, src, &tmp);
-    file_copy(&tmp, dst);
+    file_copy(&tmp, dst, Duration::from_secs(5), flag("v"));
 
     fs::remove_file(&tmp).unwrap_or_else(|_| {
         panic!(
