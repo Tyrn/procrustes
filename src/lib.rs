@@ -66,7 +66,7 @@ static CONTEXT: OnceLock<Context> = OnceLock::new();
 
 /// Returns the global `Context`. `ctx()` will panic,
 /// being called before the context initialization.
-/// Usage: `cxt().tracks`, `ctx().bytes`, etc.
+/// Usage: `ctx().tracks`, `ctx().bytes`, etc.
 ///
 fn ctx() -> &'static Context {
     CONTEXT.get().expect("CONTEXT not initialized")
