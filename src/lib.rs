@@ -10,10 +10,11 @@ use tags::{file_set_tags, is_audiofile};
 
 pub mod helpers;
 pub mod initials;
+pub mod sort;
 
 use crate::helpers::{has_ext_of, human_fine, is_audiofile_ext};
+use crate::sort::{sort_dirs_naturally, sort_files_naturally};
 
-use alphanumeric_sort::sort_path_slice;
 use chrono::{DateTime, Utc};
 use clap::{parser::ValueSource, Arg, ArgAction, ArgMatches, Command};
 use const_format::{concatcp, formatcp};
@@ -338,11 +339,14 @@ fn dir_groom(dir: &Path) -> (Vec<PathBuf>, Vec<PathBuf>) {
         dirs.sort_unstable();
         files.sort_unstable();
     }
+    // fn sort_naturally(dirs: &mut [PathBuf], files: &mut [PathBuf]) {
+    //     sort_path_slice(dirs);
+    //     sort_path_slice(files);
+    // }
     fn sort_naturally(dirs: &mut [PathBuf], files: &mut [PathBuf]) {
-        sort_path_slice(dirs);
-        sort_path_slice(files);
+        sort_dirs_naturally(dirs);
+        sort_files_naturally(files);
     }
-
     fn reverse(dirs: &mut [PathBuf], files: &mut [PathBuf]) {
         dirs.reverse();
         files.reverse();
