@@ -17,12 +17,13 @@ pub enum StrKey {
     Numbered(Vec<u64>),
 }
 
+/// To change sorting precedence ([un]numbered first),
+/// swap Less and Greater.
 impl Ord for StrKey {
     fn cmp(&self, other: &Self) -> Ordering {
         match (self, other) {
             (StrKey::Plain(a), StrKey::Plain(b)) => a.cmp(b),
             (StrKey::Numbered(a), StrKey::Numbered(b)) => a.cmp(b),
-            // unnumbered (discriminator 0) sorts before numbered (1)
             (StrKey::Plain(_), StrKey::Numbered(_)) => Ordering::Less,
             (StrKey::Numbered(_), StrKey::Plain(_)) => Ordering::Greater,
         }
@@ -35,7 +36,8 @@ impl PartialOrd for StrKey {
     }
 }
 
-/// Returns the runs of digits in `s`, parsed as `u64`.
+/// Returns a vector of integer numbers
+/// embedded in `s`.
 ///
 /// ```
 /// use procrustes::sort::str_strip_numbers;
@@ -85,9 +87,6 @@ fn file_key(p: &Path) -> StrKey {
 }
 
 /// Sorts a slice of directory paths naturally, by full path string.
-///
-/// Unnumbered names sort before numbered ones; numbered names compare by
-/// their embedded digit runs.
 ///
 /// ```
 /// use std::path::PathBuf;
