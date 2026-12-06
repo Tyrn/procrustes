@@ -339,10 +339,6 @@ fn dir_groom(dir: &Path) -> (Vec<PathBuf>, Vec<PathBuf>) {
         dirs.sort_unstable();
         files.sort_unstable();
     }
-    // fn sort_naturally(dirs: &mut [PathBuf], files: &mut [PathBuf]) {
-    //     sort_path_slice(dirs);
-    //     sort_path_slice(files);
-    // }
     fn sort_naturally(dirs: &mut [PathBuf], files: &mut [PathBuf]) {
         sort_dirs_naturally(dirs);
         sort_files_naturally(files);
