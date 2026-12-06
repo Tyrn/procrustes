@@ -333,7 +333,6 @@ pub fn file_set_tags_lofty(ii: u64, src: &Path, dst: &Path) {
 // ---------------------------------------------------------------------
 // Runtime dispatcher
 //
-// `-l` / `--alt-backend` selects Lofty; otherwise TagLib is used.
 // If only one backend is compiled in, the dispatcher uses it and
 // ignores the flag.
 //
