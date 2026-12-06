@@ -168,7 +168,7 @@ fn args_retrieve() -> ArgMatches {
             Arg::new("l")
                 .short('l')
                 .long("alt-backend")
-                .help("Use Lofty instead of TagLib for tag reading and writing")
+                .help("Use TagLib instead of Lofty for tag reading and writing")
                 .action(ArgAction::SetTrue)
         )
         .arg(

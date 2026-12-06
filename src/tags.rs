@@ -350,18 +350,18 @@ type FileSetTags = fn(u64, &Path, &Path);
 #[cfg(all(feature = "backend-taglib", feature = "backend-lofty"))]
 static IS_AUDIOFILE: LazyLock<IsAudiofile> = LazyLock::new(|| {
     if flag("l") {
-        is_audiofile_lofty
-    } else {
         is_audiofile_taglib
+    } else {
+        is_audiofile_lofty
     }
 });
 
 #[cfg(all(feature = "backend-taglib", feature = "backend-lofty"))]
 static FILE_SET_TAGS: LazyLock<FileSetTags> = LazyLock::new(|| {
     if flag("l") {
-        file_set_tags_lofty
-    } else {
         file_set_tags_taglib
+    } else {
+        file_set_tags_lofty
     }
 });
 
