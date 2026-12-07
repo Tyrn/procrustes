@@ -1,6 +1,7 @@
 use crate::icons::LINK_ICON;
 use crate::KNOWN_EXTENSIONS;
 use regex::Regex;
+use std::time::Duration;
 use std::{cmp, ffi::OsStr, path::Path, sync::LazyLock};
 
 #[derive(Debug, Clone, Copy)]
@@ -99,6 +100,32 @@ pub fn has_ext_of(path: &str, ext: &str) -> bool {
     let p = path.to_uppercase();
     let e = ext.to_uppercase().replace('.', "");
     Path::new(&p).extension() == Some(OsStr::new(&e))
+}
+
+/// Format a duration for human display:
+/// seconds with one decimal below a minute, minutes with integer
+/// seconds at or above a minute.
+///
+/// ```
+/// use std::time::Duration;
+/// use procrustes::helpers::format_duration;
+///
+/// assert_eq!(format_duration(Duration::from_secs_f64(0.0)), "0.0s");
+/// assert_eq!(format_duration(Duration::from_secs_f64(12.34)), "12.3s");
+/// assert_eq!(format_duration(Duration::from_secs_f64(59.4)), "59.4s");
+/// assert_eq!(format_duration(Duration::from_secs_f64(59.6)), "1m 0s");
+/// assert_eq!(format_duration(Duration::from_secs(60)), "1m 0s");
+/// assert_eq!(format_duration(Duration::from_secs_f64(65.4)), "1m 5s");
+/// assert_eq!(format_duration(Duration::from_secs_f64(185.9)), "3m 6s");
+/// ```
+pub fn format_duration(d: Duration) -> String {
+    let rounded = d.as_secs_f64().round() as u64;
+    if rounded < 60 {
+        format!("{:.1}s", d.as_secs_f64())
+    } else {
+        let (m, s) = (rounded / 60, rounded % 60);
+        format!("{}m {}s", m, s)
+    }
 }
 
 #[allow(dead_code)]

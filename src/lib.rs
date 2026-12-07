@@ -12,7 +12,7 @@ pub mod helpers;
 pub mod initials;
 pub mod sort;
 
-use crate::helpers::{has_ext_of, human_fine, is_audiofile_ext};
+use crate::helpers::{format_duration, has_ext_of, human_fine, is_audiofile_ext};
 use crate::sort::{sort_dirs_naturally, sort_files_naturally};
 
 use chrono::{DateTime, Utc};
@@ -1002,13 +1002,13 @@ fn album_copy(now: &Instant, src: &Path, log: &mut Vec<String>) {
         show_dst();
     }
 
-    fn out_done(time_elapsed: f64) {
+    fn out_done(start: &Instant) {
         println!(
-            " {} Done ({}, {}; {:.1}s).",
+            " {} Done ({}, {}; {}).",
             DONE_ICON,
             ctx().tracks,
             human_fine(ctx().bytes),
-            time_elapsed,
+            format_duration(start.elapsed()),
         );
     }
 
@@ -1023,7 +1023,7 @@ fn album_copy(now: &Instant, src: &Path, log: &mut Vec<String>) {
         LazyLock::new(|| if flag("v") { out_nop } else { out_start_terse });
     static OUT_TAIL: LazyLock<fn()> =
         LazyLock::new(|| if flag("v") { out_nop } else { out_tail_terse });
-    static OUT_DONE: LazyLock<fn(f64)> = LazyLock::new(|| out_done);
+    static OUT_DONE: LazyLock<fn(&Instant)> = LazyLock::new(|| out_done);
 
     /// Iterator over track indices.
     type TrackIter = Box<dyn Iterator<Item = u64>>;
@@ -1056,7 +1056,7 @@ fn album_copy(now: &Instant, src: &Path, log: &mut Vec<String>) {
     }
 
     OUT_TAIL();
-    OUT_DONE(now.elapsed().as_secs_f64());
+    OUT_DONE(now);
 }
 
 /// To be wrapped in `main()`
@@ -1094,7 +1094,7 @@ pub fn app() {
         if tracks_total > 1 {
             print!("; Average: {}", human_fine(bytes_total / tracks_total));
         }
-        println!("; Time: {:.1}s", now.elapsed().as_secs_f64())
+        println!("; Time: {}", format_duration(now.elapsed()))
 
         // Statistics reported, nothing else to be done.
     } else {
