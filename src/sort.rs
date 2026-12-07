@@ -5,9 +5,6 @@ use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-/// Digit-run matcher.
-static RE_INT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\d+").unwrap());
-
 /// Key for natural sorting: unnumbered strings sort before numbered ones.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StrKey {
@@ -45,10 +42,11 @@ impl PartialOrd for StrKey {
 /// assert_eq!(str_strip_numbers("ab11cdd02.144"), vec![11, 2, 144]);
 /// assert_eq!(str_strip_numbers("foxtrot"), Vec::<u64>::new());
 /// assert_eq!(str_strip_numbers("track1"), vec![1]);
+/// assert_eq!(str_strip_numbers("123456789012345678901234567890"), vec![0]);
 /// ```
 pub fn str_strip_numbers(s: &str) -> Vec<u64> {
-    RE_INT
-        .find_iter(s)
+    static RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\d+").unwrap());
+    RE.find_iter(s)
         .map(|m| m.as_str().parse().unwrap_or(0))
         .collect()
 }

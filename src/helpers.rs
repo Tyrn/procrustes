@@ -131,7 +131,15 @@ pub fn format_duration(d: Duration) -> String {
 #[allow(dead_code)]
 /// Returns a vector of integer numbers, embedded in `s`.
 ///
-pub fn str_strip_numbers(s: &str) -> Vec<i64> {
+/// ```
+/// use procrustes::helpers::str_strip_numbers;
+///
+/// assert_eq!(str_strip_numbers("ab11cdd02.144"), vec![11, 2, 144]);
+/// assert_eq!(str_strip_numbers("foxtrot"), Vec::<u64>::new());
+/// assert_eq!(str_strip_numbers("track1"), vec![1]);
+/// assert_eq!(str_strip_numbers("123456789012345678901234567890"), vec![]);
+/// ```
+pub fn str_strip_numbers(s: &str) -> Vec<u64> {
     static RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\d+").unwrap());
     // iterate over all matches
     RE.find_iter(s)
