@@ -33,7 +33,7 @@ pub fn initials(authors: &str) -> String {
     /// Converts `name` to its initial. Mostly by keeping the first character
     /// and dropping the rest; deals with special cases, too. See the unit test.
     ///
-    fn initial(name: &str) -> String {
+    fn initial(is_smart: bool, name: &str) -> String {
         let cut: Vec<&str> = name.split('\'').collect();
 
         if cut.len() > 1 && !cut[1].is_empty() {
@@ -64,7 +64,9 @@ pub fn initials(authors: &str) -> String {
             }
         }
 
-        if v[0].chars().next().unwrap().is_lowercase() && NOBILIARY_PARTICLES.contains(&name) {
+        if !is_smart
+            || v[0].chars().next().unwrap().is_lowercase() && NOBILIARY_PARTICLES.contains(&name)
+        {
             return v[0].to_string();
         }
 
@@ -88,7 +90,7 @@ pub fn initials(authors: &str) -> String {
                                     SPACE
                                         .split(barrel)
                                         .filter(|name| !name.is_empty())
-                                        .map(initial),
+                                        .map(|s| initial(true, s)),
                                     ".",
                                 )
                             }),
