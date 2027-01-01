@@ -65,7 +65,7 @@ pub fn humanly_possible(n: u128) -> String {
 /// assert_eq!(human_fine(1024.0_f64.powi(6) as u64), "1.00EB");
 /// ```
 pub fn human_fine(n: u64) -> String {
-    return humanly_possible(n as u128);
+    humanly_possible(n as u128)
 }
 
 /// Shrinks `s` to the `limit`, removing an arbitrary
