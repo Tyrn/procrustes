@@ -120,6 +120,12 @@ Install to `~/.cargo/bin`:
 cargo install --locked --path .
 ```
 
+or, with Rust 1.101 or later (`+stable` is optional anyway)
+
+```
+cargo +stable install --locked --path .
+```
+
 ### Publish
 
 ```
