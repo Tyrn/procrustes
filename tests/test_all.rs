@@ -144,71 +144,80 @@ fn test_human_fine() {
 }
 
 #[test]
-fn test_initials() {
-    assert_eq!(initials(""), "");
-    assert_eq!(initials(" "), "");
-    assert_eq!(initials(".. , .. "), "");
-    assert_eq!(initials(" ,, .,"), "");
-    assert_eq!(initials(", a. g, "), "A.G.");
-    assert_eq!(initials("- , -I.V.-A,E.C.N-, ."), "I.V-A.,E.C.N.");
-    assert_eq!(initials("John ronald reuel Tolkien"), "J.R.R.T.");
-    assert_eq!(initials("  e.B.Sledge "), "E.B.S.");
-    assert_eq!(initials("Apsley Cherry-Garrard"), "A.C-G.");
-    assert_eq!(initials("Windsor Saxe-\tCoburg - Gotha"), "W.S-C-G.");
-    assert_eq!(initials("Elisabeth Kubler-- - Ross"), "E.K-R.");
-    assert_eq!(initials("  Fitz-Simmons Ashton-Burke Leigh"), "F-S.A-B.L.");
-    assert_eq!(initials("Arleigh \"31-knot\"Burke "), "A.B.");
+fn test_initials_plain() {
+    let plain = |authors: &str| initials(false, authors);
+
+    assert_eq!(plain(""), "");
+    assert_eq!(plain(" "), "");
+    assert_eq!(plain(".. , .. "), "");
+    assert_eq!(plain(" ,, .,"), "");
+    assert_eq!(plain("- , -I.V.-A,E.C.N-, ."), "I.V-A.,E.C.N.");
+    assert_eq!(plain("Apsley Cherry-Garrard"), "A.C-G.");
+    assert_eq!(plain("Windsor Saxe-\tCoburg - Gotha"), "W.S-C-G.");
+    assert_eq!(plain("Elisabeth Kubler-- - Ross"), "E.K-R.");
+    assert_eq!(plain("  Fitz-Simmons Ashton-Burke Leigh"), "F-S.A-B.L.");
+    assert_eq!(plain("Arleigh \"31-knot\"Burke "), "A.B.");
+    assert_eq!(plain("Hans-Adam von und zu Liechtenstein"), "H-A.v.u.z.L.");
+    assert_eq!(plain("Anselm haut Rodric"), "A.h.R.");
+    assert_eq!(plain("Ансельм от Родрик"), "А.о.Р.");
+    assert_eq!(plain("Leonardo Wilhelm DiCaprio"), "L.W.DiC.");
+    assert_eq!(plain("De Beers, Guido van Rossum"), "D.B.,G.v.R.");
+    assert_eq!(plain("Манфред фон Рихтгофен"), "М.ф.Р.");
+    assert_eq!(plain("Armand Jean du Plessis"), "A.J.d.P.");
+    assert_eq!(plain("A. Strugatsky, B...Strugatsky."), "A.S.,B.S.");
+    assert_eq!(plain("Rory O'Connor"), "R.O'C.");
+    assert_eq!(plain("Öwyn Do'Üwr"), "Ö.Do'Ü.");
+    assert_eq!(plain("'"), "'.");
+    assert_eq!(plain("Jason dinAlt"), "J.dinA.");
+    assert_eq!(plain("Jackie McGee"), "J.McG.");
+    assert_eq!(plain("Ross Macdonald"), "R.M.");
+    assert_eq!(plain("DAMadar"), "DA.");
+    assert_eq!(plain("Karl Hård af Segerstad"), "K.H.a.S.");
+    assert_eq!(plain("Плиний Старший"), "П.Ст.");
+    assert_eq!(plain("Pliny the Elder"), "P.t.E.");
+    assert_eq!(plain("Плиний Младший"), "П.Мл.");
+    assert_eq!(plain("Плиний Мл."), "П.Мл.");
+    assert_eq!(plain("George Smith Patton Jr."), "G.S.P.Jr.");
+    assert_eq!(plain("Redington Sr"), "R.Sr.");
+    assert_eq!(plain("José Ortega y Gasset"), "J.O.y.G.");
+    assert_eq!(plain("Хосе Ортега-и-Гассет"), "Х.О-и-Г.");
+    assert_eq!(plain("Santiago Ramón y Cajal"), "S.R.y.C.");
+    assert_eq!(plain("Сантьяго Рамон-и-Кахаль"), "С.Р-и-К.");
     assert_eq!(
-        initials("Harry \"Bing\" Crosby, Kris \"Tanto\" Paronto"),
+        plain("Harry \"Bing\" Crosby, Kris \"Tanto\" Paronto"),
         "H.C.,K.P."
     );
     assert_eq!(
-        initials("William J. \"Wild Bill\" Donovan, Marta \"Cinta Gonzalez"),
+        plain("William J. \"Wild Bill\" Donovan, Marta \"Cinta Gonzalez"),
         "W.J.D.,M.C.G."
     );
-    assert_eq!(initials("язон динАльт, шарль д'Артаньян"), "Я.динА.,Ш.д'А.");
-    assert_eq!(initials("шарль д'артаньян"), "Ш.Д.");
     assert_eq!(
-        initials("Charles de Batz de Castelmore d'Artagnan"),
+        plain("Charles de Batz de Castelmore d'Artagnan"),
         "C.d.B.d.C.d'A."
     );
+}
+
+#[test]
+fn test_initials_smart() {
+    let smart = |authors: &str| initials(true, authors);
+
+    assert_eq!(smart("John ronald reuel Tolkien"), "J.R.R.T.");
+    assert_eq!(smart("  e.B.Sledge "), "E.B.S.");
+    assert_eq!(smart(", a. g, "), "A.G.");
+    assert_eq!(smart("Bartolomé de las casas"), "B.d.l.C.");
+    assert_eq!(smart("melroy van den berg"), "M.v.d.B.");
+    assert_eq!(smart("мелрой ван ден берг"), "М.в.д.Б.");
+    assert_eq!(smart("леонардо вильгельм ди каприо"), "Л.В.д.К.");
+    assert_eq!(smart("kapitän zur see"), "K.z.S.");
+    assert_eq!(smart("a.s.,b.s."), "A.S.,B.S.");
+    assert_eq!(smart("Иржи Кропачек,, йозеф Новотный"), "И.К.,Й.Н.");
+    assert_eq!(smart("öwyn Do'üwr"), "Ö.D.");
+    assert_eq!(smart("johannes diderik van der waals"), "J.D.v.d.W.");
+    assert_eq!(smart("Джордж Смит паттон ст"), "Д.С.П.ст.");
+    assert_eq!(smart("язон динАльт, шарль д'Артаньян"), "Я.динА.,Ш.д'А.");
+    assert_eq!(smart("шарль д'артаньян"), "Ш.Д.");
     assert_eq!(
-        initials("mario Del monaco, Hutchinson of London"),
+        smart("mario Del monaco, Hutchinson of London"),
         "M.D.M.,H.o.L."
     );
-    assert_eq!(
-        initials("Hans-Adam von und zu Liechtenstein"),
-        "H-A.v.u.z.L."
-    );
-    assert_eq!(initials("Bartolomé de las casas"), "B.d.l.C.");
-    assert_eq!(initials("melroy van den berg"), "M.v.d.B.");
-    assert_eq!(initials("мелрой ван ден берг"), "М.в.д.Б.");
-    assert_eq!(initials("Anselm haut Rodric"), "A.h.R.");
-    assert_eq!(initials("Ансельм от Родрик"), "А.о.Р.");
-    assert_eq!(initials("Leonardo Wilhelm DiCaprio"), "L.W.DiC.");
-    assert_eq!(initials("леонардо вильгельм ди каприо"), "Л.В.д.К.");
-    assert_eq!(initials("kapitän zur see"), "K.z.S.");
-    assert_eq!(initials("De Beers, Guido van Rossum"), "D.B.,G.v.R.");
-    assert_eq!(initials("Манфред фон Рихтгофен"), "М.ф.Р.");
-    assert_eq!(initials("Armand Jean du Plessis"), "A.J.d.P.");
-    assert_eq!(initials("a.s.,b.s."), "A.S.,B.S.");
-    assert_eq!(initials("A. Strugatsky, B...Strugatsky."), "A.S.,B.S.");
-    assert_eq!(initials("Иржи Кропачек,, йозеф Новотный"), "И.К.,Й.Н.");
-    assert_eq!(initials("Rory O'Connor"), "R.O'C.");
-    assert_eq!(initials("Öwyn Do'Üwr"), "Ö.Do'Ü.");
-    assert_eq!(initials("öwyn Do'üwr"), "Ö.D.");
-    assert_eq!(initials("'"), "'.");
-    assert_eq!(initials("Jason dinAlt"), "J.dinA.");
-    assert_eq!(initials("Jackie McGee"), "J.McG.");
-    assert_eq!(initials("Ross Macdonald"), "R.M.");
-    assert_eq!(initials("DAMadar"), "DA.");
-    assert_eq!(initials("johannes diderik van der waals"), "J.D.v.d.W.");
-    assert_eq!(initials("Karl Hård af Segerstad"), "K.H.a.S.");
-    assert_eq!(initials("Плиний Старший"), "П.Ст.");
-    assert_eq!(initials("Pliny the Elder"), "P.t.E.");
-    assert_eq!(initials("Плиний Младший"), "П.Мл.");
-    assert_eq!(initials("Плиний Мл."), "П.Мл.");
-    assert_eq!(initials("George Smith Patton Jr."), "G.S.P.Jr.");
-    assert_eq!(initials("Джордж Смит паттон ст"), "Д.С.П.ст.");
-    assert_eq!(initials("Redington Sr"), "R.Sr.");
 }

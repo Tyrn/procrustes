@@ -9,13 +9,14 @@ use unicode_segmentation::UnicodeSegmentation;
 /// ```
 /// use procrustes::initials::initials;
 ///
-/// assert_eq!(initials("Jason dinAlt"), "J.dinA.");
-/// assert_eq!(initials("Jackie McGee"), "J.McG.");
-/// assert_eq!(initials("Ross Macdonald"), "R.M.");
-/// assert_eq!(initials("Madonna"), "M.");
-/// assert_eq!(initials(""), "");
+/// assert_eq!(initials(false, "Jason dinAlt"), "J.dinA.");
+/// assert_eq!(initials(false, "Jackie McGee"), "J.McG.");
+/// assert_eq!(initials(false, "Ross Macdonald"), "R.M.");
+/// assert_eq!(initials(false, "Madonna"), "M.");
+/// assert_eq!(initials(true, "melroy van den berg"), "M.v.d.B.");
+/// assert_eq!(initials(false, ""), "");
 /// ```
-pub fn initials(authors: &str) -> String {
+pub fn initials(is_smart: bool, authors: &str) -> String {
     static SPACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\s.]+").unwrap());
     static NICKNAME: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r#""(?:\\.|[^"\\])*""#).unwrap());
@@ -90,7 +91,7 @@ pub fn initials(authors: &str) -> String {
                                     SPACE
                                         .split(barrel)
                                         .filter(|name| !name.is_empty())
-                                        .map(|s| initial(true, s)),
+                                        .map(|s| initial(is_smart, s)),
                                     ".",
                                 )
                             }),

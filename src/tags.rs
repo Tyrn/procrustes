@@ -60,7 +60,7 @@ use crate::{initials::initials, ALBUM, ARTIST, IS_ALBUM, IS_ARTIST};
 
 static INITIALS: LazyLock<String> = LazyLock::new(|| {
     if *IS_ARTIST {
-        initials(&ARTIST)
+        initials(false, &ARTIST)
     } else {
         String::new()
     }
