@@ -10,7 +10,7 @@ use unicode_segmentation::UnicodeSegmentation;
 /// use procrustes::initials::initials;
 ///
 /// assert_eq!(initials(false, "Jason dinAlt"), "J.dinA.");
-/// assert_eq!(initials(false, "Jackie McGee"), "J.McG.");
+/// assert_eq!(initials(false, "Jackie McGee, Charlie Womble"), "J.McG.,C.W.");
 /// assert_eq!(initials(false, "Ross Macdonald"), "R.M.");
 /// assert_eq!(initials(false, "Madonna"), "M.");
 /// assert_eq!(initials(true, "melroy van den berg"), "M.v.d.B.");
